@@ -28,39 +28,40 @@ function setCors(req, res) {
 
 // Comprobar la contraseña de acceso.
 async function isAuthorized(req) {
-  const expected = process.env.EDITOR_PASSWORD;
+  const expected = (process.env.EDITOR_PASSWORD || "").trim();
   const auth = req.headers.authorization || "";
 
-  if (!expected || !auth.startsWith("Bearer ")) {
-    return false;
+  const hasBearer = auth.startsWith("Bearer ");
+  const supplied = hasBearer ? auth.slice(7).trim() : "";
+
+  console.log("DIAGNÓSTICO LOGIN:", {
+    passwordConfigured: expected.length > 0,
+    authorizationReceived: auth.length > 0,
+    bearerFormat: hasBearer,
+    expectedLength: expected.length,
+    receivedLength: supplied.length
+  });
+
+  if (!expected || !hasBearer) return false;
+
+  if (supplied.length !== expected.length) return false;
+
+  const a = new TextEncoder().encode(supplied);
+  const b = new TextEncoder().encode(expected);
+
+  const ah = await crypto.subtle.digest("SHA-256", a);
+  const bh = await crypto.subtle.digest("SHA-256", b);
+
+  const av = new Uint8Array(ah);
+  const bv = new Uint8Array(bh);
+
+  let diff = 0;
+
+  for (let i = 0; i < av.length; i++) {
+    diff |= av[i] ^ bv[i];
   }
 
-  const supplied = auth.slice(7);
-
-  if (supplied.length !== expected.length) {
-    return false;
-  }
-
-  try {
-    const a = new TextEncoder().encode(supplied);
-    const b = new TextEncoder().encode(expected);
-
-    const ah = await crypto.subtle.digest("SHA-256", a);
-    const bh = await crypto.subtle.digest("SHA-256", b);
-
-    const av = new Uint8Array(ah);
-    const bv = new Uint8Array(bh);
-
-    let diff = 0;
-
-    for (let i = 0; i < av.length; i++) {
-      diff |= av[i] ^ bv[i];
-    }
-
-    return diff === 0;
-  } catch {
-    return supplied === expected;
-  }
+  return diff === 0;
 }
 
 // Leer la configuración de las variables de entorno.
