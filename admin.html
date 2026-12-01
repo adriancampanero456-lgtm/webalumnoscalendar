@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Administración · Calendario 4.º ESO</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#0b1120;--panel:#111a2d;--panel2:#172238;--line:#26344d;
+  --text:#edf2fb;--muted:#9aa9c0;--accent:#7c9cff;--accent2:#5579ee;
+  --danger:#ff6b78;--success:#43d6a0;--warning:#f5c66b;--radius:17px;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17294a 0,transparent 38%),var(--bg);color:var(--text);min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:.84rem}
+.wrap{width:min(1180px,calc(100% - 32px));margin:0 auto}
+.topbar{border-bottom:1px solid var(--line);background:#0b1120d9;backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}
+.topbar-inner{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.02em}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#7998ff,#536de0);font-size:20px;box-shadow:0 7px 22px #536de044}
+.top-actions{display:flex;align-items:center;gap:9px}
+main{padding:34px 0 64px}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.045em;margin:0 0 8px}
+h2{font-size:1.15rem;margin:0 0 16px}
+p{line-height:1.55}
+.panel{background:linear-gradient(155deg,#141f34,#10192b);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 18px 50px #00000018}
+.login-wrap{max-width:440px;margin:7vh auto}
+.login-icon{font-size:2rem;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:7px;margin:14px 0}
+label{font-size:.88rem;color:#c5d0e2;font-weight:650}
+input,select,textarea{width:100%;border:1px solid #34435d;background:#0b1425;color:var(--text);border-radius:11px;padding:12px 13px;outline:none;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7c9cff20}
+textarea{min-height:360px;resize:vertical;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.password-row{display:flex;gap:8px}.password-row input{flex:1}
+.btn{border:1px solid transparent;border-radius:11px;padding:10px 14px;font-weight:700;transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--accent);color:#081126}.primary:hover{background:#9ab0ff}
+.secondary{background:#202d45;color:var(--text);border-color:#34435d}.secondary:hover{background:#293a59}
+.ghost{background:transparent;color:var(--muted);border-color:var(--line)}.ghost:hover{color:var(--text);background:#ffffff09}
+.danger{background:#47232f;color:#ffb5bd;border-color:#743544}.danger:hover{background:#5b2938}
+.success{background:#123d36;color:#8ce9c7;border-color:#216b5b}
+.full{width:100%}
+.notice{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0b1425;color:var(--muted);font-size:.88rem;line-height:1.5;margin:14px 0}
+.notice.error{border-color:#743544;color:#ffb5bd;background:#351b27}
+.notice.ok{border-color:#216b5b;color:#8ce9c7;background:#10332e}
+.notice.warn{border-color:#705b2e;color:#f5d38d;background:#302817}
+.header-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.header-row p{margin:0;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:.83rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stat{padding:16px;border:1px solid var(--line);border-radius:14px;background:#111b2d}
+.stat strong{display:block;font-size:1.65rem;letter-spacing:-.04em}.stat span{font-size:.8rem;color:var(--muted)}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:8px 0 20px;overflow-x:auto}
+.tab{padding:12px 15px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-weight:700;white-space:nowrap}
+.tab.active{color:var(--text);border-color:var(--accent)}
+.toolbar{display:grid;grid-template-columns:minmax(200px,1.6fr) repeat(2,minmax(130px,.7fr)) auto;gap:10px;margin-bottom:16px}
+.toolbar input,.toolbar select{height:44px}
+.event-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.event{background:#121e32;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:15px;min-width:0}
+.event.type-E{border-left-color:#ff727e}.event.type-T{border-left-color:#f0bb58}.event.type-L,.event.type-R{border-left-color:#ad91ff}.event.type-C{border-left-color:#43d6a0}
+.event-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.event-date{font-size:.78rem;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.07em}
+.event-title{font-weight:750;margin:7px 0 4px;overflow-wrap:anywhere}
+.event-desc{color:#c0cce0;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.pill{font-size:.72rem;font-weight:800;padding:5px 8px;border-radius:99px;background:#26344d;color:#d9e3f5;white-space:nowrap}
+.type-E .pill{background:#542b39;color:#ffb4bd}.type-T .pill{background:#514021;color:#f5d58d}
+.type-L .pill,.type-R .pill{background:#392e59;color:#d0c0ff}.type-C .pill{background:#17483d;color:#91ebc9}
+.event-actions{display:flex;gap:7px;margin-top:13px}
+.event-actions .btn{padding:7px 10px;font-size:.8rem}
+.empty{grid-column:1/-1;text-align:center;padding:45px 15px;color:var(--muted);border:1px dashed #34435d;border-radius:14px}
+.editor-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.editor-tools{display:flex;gap:8px;flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.form-grid .wide{grid-column:1/-1}
+.modal-backdrop{position:fixed;inset:0;background:#030712c9;z-index:10;display:grid;place-items:center;padding:16px}
+.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#121d31;border:1px solid #34435d;border-radius:19px;padding:22px;box-shadow:0 30px 90px #0009}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.footer-note{margin-top:20px;color:var(--muted);font-size:.8rem;text-align:center}
+@media(max-width:760px){
+ .stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}
+ .event-list{grid-template-columns:1fr}.topbar-inner{min-height:62px}.brand span:last-child{font-size:.9rem}
+ main{padding-top:24px}.panel{padding:16px}
+}
+@media(max-width:430px){.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.top-actions .btn{padding:9px}.stats{gap:8px}.stat{padding:12px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand"><div class="logo">▦</div><span>Calendario · Administración</span></div>
+    <div class="top-actions">
+      <span id="connectionStatus" class="status hidden"><i class="dot"></i><span>Conectado</span></span>
+      <button id="logoutBtn" class="btn ghost hidden" type="button">Cerrar sesión</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="loginScreen" class="login-wrap panel">
+    <div class="login-icon">🔐</div>
+    <h1>Acceso al panel</h1>
+    <p class="muted">Introduce la contraseña de administración para cargar y gestionar los eventos del calendario.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="passwordInput">Contraseña</label>
+        <div class="password-row">
+          <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Contraseña de administrador" required>
+          <button id="togglePassword" class="btn secondary" type="button" aria-label="Mostrar contraseña">Ver</button>
+        </div>
+      </div>
+      <button id="loginBtn" class="btn primary full" type="submit">Entrar al panel</button>
+      <div id="loginMessage" aria-live="polite"></div>
+    </form>
+    <div class="notice">La contraseña se utiliza para autenticar las peticiones al backend. No se guarda en el archivo HTML.</div>
+  </section>
+
+  <section id="appScreen" class="hidden">
+    <div class="header-row">
+      <div><h1>Gestión de eventos</h1><p>Administra el contenido de <strong>datos.txt</strong> de tu calendario escolar.</p></div>
+      <button id="saveBtn" class="btn primary" type="button">↑ Guardar en GitHub</button>
+    </div>
+    <div id="globalMessage" aria-live="polite"></div>
+    <div class="stats">
+      <div class="stat"><strong id="totalCount">0</strong><span>Eventos totales</span></div>
+      <div class="stat"><strong id="examCount">0</strong><span>Exámenes</span></div>
+      <div class="stat"><strong id="workCount">0</strong><span>Trabajos</span></div>
+      <div class="stat"><strong id="otherCount">0</strong><span>Otros eventos</span></div>
+    </div>
+
+    <nav class="tabs" aria-label="Secciones del editor">
+      <button class="tab active" data-tab="visual" type="button">▦ Vista visual</button>
+      <button class="tab" data-tab="raw" type="button">⌘ Editor Raw (Texto)</button>
+    </nav>
+
+    <section id="visualTab">
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="Buscar evento o asignatura…" aria-label="Buscar">
+        <select id="typeFilter" aria-label="Filtrar por tipo">
+          <option value="">Todos los tipos</option><option value="E">Exámenes</option><option value="T">Trabajos</option><option value="L">Lecturas (L/R)</option><option value="C">Cumpleaños</option>
+        </select>
+        <select id="monthFilter" aria-label="Filtrar por mes"><option value="">Todos los meses</option></select>
+        <button id="addBtn" class="btn primary" type="button">＋ Añadir</button>
+      </div>
+      <div id="eventList" class="event-list"></div>
+    </section>
+
+    <section id="rawTab" class="hidden">
+      <div class="editor-head">
+        <div><h2 style="margin:0 0 4px">Editor Raw</h2><span class="muted small">Edita directamente las líneas de datos.txt.</span></div>
+        <div class="editor-tools">
+          <button id="formatRawBtn" class="btn secondary" type="button">Ordenar líneas</button>
+          <button id="reloadRawBtn" class="btn ghost" type="button">Descartar edición</button>
+        </div>
+      </div>
+      <textarea id="rawEditor" spellcheck="false" aria-label="Contenido de datos.txt"></textarea>
+      <div id="rawMessage" aria-live="polite" class="notice">Formato: día,mes,tipo,asignatura,descripción. También se admite día,mes,tipo,descripción.</div>
+      <p class="small muted">Los cambios del editor Raw se reflejan en las estadísticas y, al volver a Vista visual, en las tarjetas. Las líneas vacías y comentarios que empiezan por # se ignoran al interpretar los eventos.</p>
+    </section>
+    <div class="footer-note">Backend: webalumnoscalendar-vercel-backend.vercel.app · Endpoint: /api/calendar</div>
+  </section>
+</main>
+
+<div id="eventModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Añadir evento</h2><button id="closeModal" class="btn ghost" type="button" aria-label="Cerrar">✕</button></div>
+    <form id="eventForm">
+      <div class="form-grid">
+        <div class="field"><label for="dayInput">Día</label><input id="dayInput" type="number" min="1" max="31" required></div>
+        <div class="field"><label for="monthInput">Mes</label><select id="monthInput" required></select></div>
+        <div class="field"><label for="eventTypeInput">Tipo</label><select id="eventTypeInput"><option value="E">Examen (E)</option><option value="T">Trabajo (T)</option><option value="L">Lectura / Reading (L)</option><option value="C">Cumpleaños (C)</option></select></div>
+        <div class="field"><label for="subjectInput">Asignatura (opcional)</label><input id="subjectInput" maxlength="70" placeholder="Ej. Matemáticas"></div>
+        <div class="field wide"><label for="descriptionInput">Descripción</label><input id="descriptionInput" maxlength="180" required placeholder="Ej. Examen Tema 1"></div>
+      </div>
+      <div id="formMessage" class="small" aria-live="polite"></div>
+      <div class="modal-actions"><button id="cancelModal" class="btn ghost" type="button">Cancelar</button><button class="btn primary" type="submit">Guardar evento</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const API_URL = "https://webalumnoscalendar-vercel-backend.vercel.app/api/calendar";
+  const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  const TYPE_NAMES = {E:"Examen",T:"Trabajo",L:"Lectura / Reading",R:"Lectura / Reading",C:"Cumpleaños"};
+  const $ = id => document.getElementById(id);
+
+  let password = "";
+  let sha = "";
+  let events = [];
+  let rawText = "";
+  let editingId = null;
+  let nextId = 1;
+  let rawValid = true;
+  let isDirty = false;
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  }
+  function showMessage(target, message, kind="") {
+    const el = typeof target === "string" ? $(target) : target;
+    el.className = kind ? `notice ${kind}` : "notice";
+    el.textContent = message;
+  }
+  function setBusy(button, busy, label) {
+    if (busy) { button.dataset.oldText = button.textContent; button.disabled = true; button.textContent = label; }
+    else { button.disabled = false; button.textContent = button.dataset.oldText || label; }
+  }
+  function apiErrorMessage(error, response) {
+    if (response) {
+      if (response.status === 401 || response.status === 403) return "Contraseña incorrecta o acceso no autorizado (HTTP " + response.status + ").";
+      if (response.status === 409 || response.status === 412) return "Conflicto de SHA: el archivo de GitHub ha cambiado desde que lo cargaste. Recarga los datos antes de volver a guardar para no sobrescribir cambios ajenos.";
+      if (response.status === 404) return "No se encuentra el endpoint /api/calendar. Comprueba el despliegue del backend.";
+      if (response.status >= 500) return "El backend ha devuelto un error interno (HTTP " + response.status + "). Revisa los logs de Vercel.";
+      return "Error HTTP " + response.status + ". " + (error?.message || "");
+    }
+    if (error instanceof TypeError) return "No se pudo conectar. Puede ser un fallo de red, una URL incorrecta o un bloqueo CORS. Comprueba la consola del navegador y las cabeceras CORS del backend.";
+    return error?.message || "Se ha producido un error inesperado.";
+  }
+  async function request(method, body) {
+    const headers = { "Authorization": "Bearer " + password, "Accept": "application/json" };
+    const options = { method, headers, mode: "cors", cache: "no-store" };
+    if (body !== undefined) {
+      headers["Content-Type"] = "application/json; charset=utf-8";
+      options.body = JSON.stringify(body);
+    }
+    let response;
+    try { response = await fetch(API_URL, options); }
+    catch (error) { throw { message: apiErrorMessage(error), cause: error }; }
+    let data = {};
+    try { data = await response.json(); } catch (_) { /* respuesta sin JSON */ }
+    if (!response.ok) {
+      const err = new Error(data.error || apiErrorMessage(null, response));
+      err.status = response.status;
+      err.userMessage = apiErrorMessage(err, response);
+      throw err;
+    }
+    return data;
+  }
+
+  function parseContent(text) {
+    const parsed = [], errors = [];
+    const lines = String(text).replace(/\r\n/g,"\n").replace(/\r/g,"\n").split("\n");
+    lines.forEach((original, index) => {
+      const line = original.trim();
+      if (!line || line.startsWith("#")) return;
+      const parts = line.split(",");
+      if (parts.length !== 4 && parts.length !== 5) {
+        errors.push(`Línea ${index+1}: se esperaban 4 o 5 columnas.`); return;
+      }
+      const day = Number(parts[0].trim()), month = Number(parts[1].trim());
+      const type = parts[2].trim().toUpperCase();
+      let subject = "", description = "";
+      if (parts.length === 5) { subject = parts[3].trim(); description = parts[4].trim(); }
+      else { description = parts[3].trim(); }
+      if (!Number.isInteger(day) || day < 1 || day > 31 || !Number.isInteger(month) || month < 1 || month > 12) {
+        errors.push(`Línea ${index+1}: día o mes no válido.`); return;
+      }
+      if (!["E","T","L","R","C"].includes(type)) {
+        errors.push(`Línea ${index+1}: tipo "${type}" no permitido.`); return;
+      }
+      if (!description) { errors.push(`Línea ${index+1}: falta la descripción.`); return; }
+      parsed.push({id:nextId++,day,month,type,subject,description});
+    });
+    return {events:parsed, errors};
+  }
+  function sortEvents(list) {
+    return [...list].sort((a,b) => a.month-b.month || a.day-b.day || a.type.localeCompare(b.type));
+  }
+  function serializeEvents(list) {
+    return sortEvents(list).map(e => {
+      const fields = [e.day,e.month,e.type];
+      if (e.subject) fields.push(e.subject);
+      fields.push(e.description);
+      return fields.join(",");
+    }).join("\n");
+  }
+  function validateField(value, label) {
+    if (String(value).includes(",")) throw new Error(`${label}: no se permiten comas porque se utilizan como separadores.`);
+    if (/[\r\n]/.test(String(value))) throw new Error(`${label}: no se permiten saltos de línea.`);
+  }
+  function syncVisualToRaw() {
+    rawText = serializeEvents(events);
+    $("rawEditor").value = rawText;
+    rawValid = true;
+    isDirty = true;
+    updateStats();
+    renderEvents();
+    showMessage("rawMessage", "Editor sincronizado con la vista visual.", "ok");
+  }
+  function updateStats() {
+    $("totalCount").textContent = events.length;
+    $("examCount").textContent = events.filter(e=>e.type==="E").length;
+    $("workCount").textContent = events.filter(e=>e.type==="T").length;
+    $("otherCount").textContent = events.filter(e=>["L","R","C"].includes(e.type)).length;
+  }
+  function renderEvents() {
+    const query = $("searchInput").value.trim().toLocaleLowerCase("es");
+    const type = $("typeFilter").value, month = $("monthFilter").value;
+    const filtered = sortEvents(events).filter(e => {
+      const haystack = `${e.subject} ${e.description} ${TYPE_NAMES[e.type]}`.toLocaleLowerCase("es");
+      const typeMatch = !type || (type==="L" ? ["L","R"].includes(e.type) : e.type===type);
+      return (!query || haystack.includes(query)) && typeMatch && (!month || e.month===Number(month));
+    });
+    const list = $("eventList");
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty">${events.length ? "No hay eventos que coincidan con los filtros." : "Todavía no hay eventos. Pulsa «Añadir» para crear el primero."}</div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(e => `
+      <article class="event type-${e.type}">
+        <div class="event-top"><div><div class="event-date">${String(e.day).padStart(2,"0")} ${MONTHS[e.month-1]}</div>
+          <div class="event-title">${escapeHtml(e.description)}</div></div><span class="pill">${escapeHtml(TYPE_NAMES[e.type])}</span></div>
+        ${e.subject ? `<div class="event-desc">${escapeHtml(e.subject)}</div>` : ""}
+        <div class="event-actions"><button class="btn secondary" data-edit="${e.id}" type="button">✎ Editar</button><button class="btn danger" data-delete="${e.id}" type="button">Eliminar</button></div>
+      </article>`).join("");
+  }
+  function populateMonths() {
+    $("monthFilter").innerHTML = '<option value="">Todos los meses</option>' + MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+    $("monthInput").innerHTML = MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  }
+  function openModal(event=null) {
+    editingId = event ? event.id : null;
+    $("modalTitle").textContent = event ? "Editar evento" : "Añadir evento";
+    $("dayInput").value = event?.day ?? "";
+    $("monthInput").value = event?.month ?? "1";
+    $("eventTypeInput").value = event?.type ?? "E";
+    $("subjectInput").value = event?.subject ?? "";
+    $("descriptionInput").value = event?.description ?? "";
+    $("formMessage").textContent = "";
+    $("eventModal").classList.remove("hidden");
+    $("dayInput").focus();
+  }
+  function closeModal() { $("eventModal").classList.add("hidden"); }
+  async function loadCalendar() {
+    const data = await request("GET");
+    if (typeof data.content !== "string") throw new Error("La respuesta GET no contiene el campo content de tipo texto.");
+    if (typeof data.sha !== "string" || !data.sha) throw new Error("La respuesta GET no contiene un SHA válido.");
+    sha = data.sha;
+    rawText = data.content;
+    $("rawEditor").value = rawText;
+    const result = parseContent(rawText);
+    events = result.events;
+    rawValid = result.errors.length === 0;
+    updateStats(); renderEvents();
+    if (result.errors.length) showMessage("globalMessage", "Se cargó el archivo, pero hay líneas que no se han podido interpretar:\n" + result.errors.join("\n"), "warn");
+    else showMessage("globalMessage", "Datos cargados correctamente desde GitHub.", "ok");
+    isDirty = false;
+  }
+  function enterApp() {
+    $("loginScreen").classList.add("hidden");
+    $("appScreen").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    $("connectionStatus").classList.remove("hidden");
+  }
+  function logout() {
+    password = ""; sha = ""; events = []; rawText = ""; isDirty = false;
+    $("passwordInput").value = "";
+    $("appScreen").classList.add("hidden"); $("loginScreen").classList.remove("hidden");
+    $("logoutBtn").classList.add("hidden"); $("connectionStatus").classList.add("hidden");
+    $("globalMessage").textContent = ""; $("loginMessage").textContent = "";
+  }
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const entered = $("passwordInput").value;
+    if (!entered) return;
+    password = entered;
+    const btn = $("loginBtn"); setBusy(btn,true,"Conectando…");
+    $("loginMessage").textContent = "";
+    try { await loadCalendar(); enterApp(); }
+    catch (error) {
+      password = "";
+      showMessage("loginMessage", error.userMessage || apiErrorMessage(error), "error");
+    } finally { setBusy(btn,false,"Entrar al panel"); }
+  });
+  $("togglePassword").addEventListener("click", () => {
+    const input = $("passwordInput"), visible = input.type === "password";
+    input.type = visible ? "text" : "password";
+    $("togglePassword").textContent = visible ? "Ocultar" : "Ver";
+    $("togglePassword").setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña");
+  });
+  $("logoutBtn").addEventListener("click", logout);
+
+  document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
+    if (tab.dataset.tab === "visual" && !rawValid) {
+      showMessage("rawMessage", "No se puede actualizar la vista visual: corrige primero los errores de formato indicados.", "error");
+      return;
+    }
+    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
+    $("visualTab").classList.toggle("hidden",tab.dataset.tab!=="visual");
+    $("rawTab").classList.toggle("hidden",tab.dataset.tab!=="raw");
+    if (tab.dataset.tab==="visual") renderEvents();
+  }));
+  ["searchInput","typeFilter","monthFilter"].forEach(id => $(id).addEventListener(id==="searchInput"?"input":"change",renderEvents));
+  $("addBtn").addEventListener("click",()=>openModal());
+  $("closeModal").addEventListener("click",closeModal);
+  $("cancelModal").addEventListener("click",closeModal);
+  $("eventModal").addEventListener("click",e=>{if(e.target===$("eventModal"))closeModal();});
+  $("eventList").addEventListener("click",e=>{
+    const edit = e.target.closest("[data-edit]"), del = e.target.closest("[data-delete]");
+    if (edit) { const item=events.find(x=>x.id===Number(edit.dataset.edit)); if(item)openModal(item); }
+    if (del) {
+      const id=Number(del.dataset.delete), item=events.find(x=>x.id===id);
+      if(item && confirm(`¿Eliminar "${item.description}"?`)) { events=events.filter(x=>x.id!==id); syncVisualToRaw(); }
+    }
+  });
+  $("eventForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    try {
+      const day=Number($("dayInput").value), month=Number($("monthInput").value);
+      const type=$("eventTypeInput").value, subject=$("subjectInput").value.trim(), description=$("descriptionInput").value.trim();
+      if(!Number.isInteger(day)||day<1||day>31) throw new Error("Introduce un día entre 1 y 31.");
+      if(!description) throw new Error("La descripción es obligatoria.");
+      validateField(subject,"Asignatura"); validateField(description,"Descripción");
+      const item={id:editingId ?? nextId++,day,month,type,subject,description};
+      if(editingId!==null) events=events.map(x=>x.id===editingId?item:x); else events.push(item);
+      events=sortEvents(events); syncVisualToRaw(); closeModal();
+    } catch(error) { $("formMessage").textContent=error.message; $("formMessage").style.color="var(--danger)"; }
+  });
+
+  $("rawEditor").addEventListener("input",()=>{
+    rawText=$("rawEditor").value;
+    const result=parseContent(rawText);
+    rawValid=result.errors.length===0;
+    events=result.events;
+    updateStats();
+    if(rawValid) {
+      renderEvents();
+      showMessage("rawMessage",`${events.length} evento(s) reconocidos. La vista visual está sincronizada.`, "ok");
+    } else {
+      renderEvents();
+      showMessage("rawMessage", "Hay errores en el texto:\n"+result.errors.join("\n"), "error");
+    }
+    isDirty=true;
+  });
+  $("formatRawBtn").addEventListener("click",()=>{
+    const result=parseContent($("rawEditor").value);
+    if(result.errors.length) { showMessage("rawMessage","No se puede ordenar hasta corregir:\n"+result.errors.join("\n"),"error"); return; }
+    events=result.events; rawText=serializeEvents(events); $("rawEditor").value=rawText;
+    rawValid=true; updateStats(); renderEvents(); isDirty=true;
+    showMessage("rawMessage","Líneas ordenadas por mes y día. Los comentarios y líneas vacías se han omitido al ordenar.","ok");
+  });
+  $("reloadRawBtn").addEventListener("click",()=>{
+    if(isDirty && !confirm("¿Descartar todos los cambios locales y volver al último contenido cargado desde GitHub?")) return;
+    loadCalendar().then(()=>showMessage("rawMessage","Contenido recargado desde GitHub.","ok"))
+      .catch(error=>showMessage("rawMessage",error.userMessage||apiErrorMessage(error),"error"));
+  });
+
+  $("saveBtn").addEventListener("click",async()=>{
+    if(!rawValid) { showMessage("globalMessage","No se puede guardar: corrige los errores del Editor Raw antes de continuar.","error"); return; }
+    if(!isDirty) { showMessage("globalMessage","No hay cambios pendientes para guardar.","warn"); return; }
+    const btn=$("saveBtn"); setBusy(btn,true,"Guardando…");
+    try {
+      const content=$("rawEditor").value;
+      const result=await request("PUT",{content,sha});
+      if(typeof result.sha==="string" && result.sha) sha=result.sha;
+      else {
+        const refreshed=await request("GET");
+        if(typeof refreshed.sha!=="string"||!refreshed.sha) throw new Error("Se guardó, pero no se pudo recuperar el nuevo SHA.");
+        sha=refreshed.sha;
+      }
+      isDirty=false;
+      showMessage("globalMessage","¡Guardado correctamente en GitHub! El SHA se ha actualizado.","ok");
+    } catch(error) {
+      showMessage("globalMessage",error.userMessage||apiErrorMessage(error),"error");
+    } finally { setBusy(btn,false,"↑ Guardar en GitHub"); }
+  });
+
+  window.addEventListener("beforeunload",e=>{
+    if(isDirty){e.preventDefault();e.returnValue="";}
+  });
+  populateMonths();
+})();
+</script>
+</body>
+</html>
