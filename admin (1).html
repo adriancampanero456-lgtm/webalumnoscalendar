@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Administración · Calendario 4.º ESO</title>
+<style>
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand"><span>Calendario · Administración</span></div>
+    <div class="top-actions">
+      <span id="connectionStatus" class="status hidden"><i class="dot"></i><span>Conectado</span></span>
+      <button id="logoutBtn" class="btn ghost hidden" type="button">Cerrar sesión</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="loginScreen">
+    <h1>Administración del calendario</h1>
+    <p>4.º ESO · Curso 2026–2027</p>
+    <form id="loginForm">
+      <p><label for="passwordInput">Contraseña:</label></p>
+      <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Introducir contraseña" required>
+      <button id="togglePassword" type="button" aria-label="Mostrar contraseña">Mostrar</button>
+      <button id="loginBtn" type="submit">Iniciar sesión</button>
+      <div id="loginMessage" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section id="appScreen" class="hidden">
+    <div class="header-row">
+      <div><h1>Gestión de eventos</h1><p>Administra el contenido de <strong>datos.txt</strong> de tu calendario escolar.</p></div>
+      <button id="saveBtn" class="btn primary" type="button">↑ Guardar en GitHub</button>
+    </div>
+    <div id="globalMessage" aria-live="polite"></div>
+    <div class="stats">
+      <div class="stat"><strong id="totalCount">0</strong><span>Eventos totales</span></div>
+      <div class="stat"><strong id="examCount">0</strong><span>Exámenes</span></div>
+      <div class="stat"><strong id="workCount">0</strong><span>Trabajos</span></div>
+      <div class="stat"><strong id="otherCount">0</strong><span>Otros eventos</span></div>
+    </div>
+
+    <nav class="tabs" aria-label="Secciones del editor">
+      <button class="tab active" data-tab="visual" type="button">▦ Vista visual</button>
+      <button class="tab" data-tab="raw" type="button">⌘ Editor Raw (Texto)</button>
+    </nav>
+
+    <section id="visualTab">
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="Buscar evento o asignatura…" aria-label="Buscar">
+        <select id="typeFilter" aria-label="Filtrar por tipo">
+          <option value="">Todos los tipos</option><option value="E">Exámenes</option><option value="T">Trabajos</option><option value="L">Lecturas (L/R)</option><option value="C">Cumpleaños</option>
+        </select>
+        <select id="monthFilter" aria-label="Filtrar por mes"><option value="">Todos los meses</option></select>
+        <button id="addBtn" class="btn primary" type="button">＋ Añadir</button>
+      </div>
+      <div id="eventList" class="event-list"></div>
+    </section>
+
+    <section id="rawTab" class="hidden">
+      <div class="editor-head">
+        <div><h2 style="margin:0 0 4px">Editor Raw</h2><span class="muted small">Edita directamente las líneas de datos.txt.</span></div>
+        <div class="editor-tools">
+          <button id="formatRawBtn" class="btn secondary" type="button">Ordenar líneas</button>
+          <button id="reloadRawBtn" class="btn ghost" type="button">Descartar edición</button>
+        </div>
+      </div>
+      <textarea id="rawEditor" spellcheck="false" aria-label="Contenido de datos.txt"></textarea>
+      <div id="rawMessage" aria-live="polite" class="notice">Formato: día,mes,tipo,asignatura,descripción. También se admite día,mes,tipo,descripción.</div>
+      <p class="small muted">Los cambios del editor Raw se reflejan en las estadísticas y, al volver a Vista visual, en las tarjetas. Las líneas vacías y comentarios que empiezan por # se ignoran al interpretar los eventos.</p>
+    </section>
+    <div class="footer-note">Backend: webalumnoscalendar-vercel-backend.vercel.app · Endpoint: /api/calendar</div>
+  </section>
+</main>
+
+<div id="eventModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Añadir evento</h2><button id="closeModal" class="btn ghost" type="button" aria-label="Cerrar">✕</button></div>
+    <form id="eventForm">
+      <div class="form-grid">
+        <div class="field"><label for="dayInput">Día</label><input id="dayInput" type="number" min="1" max="31" required></div>
+        <div class="field"><label for="monthInput">Mes</label><select id="monthInput" required></select></div>
+        <div class="field"><label for="eventTypeInput">Tipo</label><select id="eventTypeInput"><option value="E">Examen (E)</option><option value="T">Trabajo (T)</option><option value="L">Lectura / Reading (L)</option><option value="C">Cumpleaños (C)</option></select></div>
+        <div class="field"><label for="subjectInput">Asignatura (opcional)</label><input id="subjectInput" maxlength="70" placeholder="Ej. Matemáticas"></div>
+        <div class="field wide"><label for="descriptionInput">Descripción</label><input id="descriptionInput" maxlength="180" required placeholder="Ej. Examen Tema 1"></div>
+      </div>
+      <div id="formMessage" class="small" aria-live="polite"></div>
+      <div class="modal-actions"><button id="cancelModal" class="btn ghost" type="button">Cancelar</button><button class="btn primary" type="submit">Guardar evento</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const API_URL = "https://webalumnoscalendar-vercel-backend.vercel.app/api/calendar";
+  const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  const TYPE_NAMES = {E:"Examen",T:"Trabajo",L:"Lectura / Reading",R:"Lectura / Reading",C:"Cumpleaños"};
+  const $ = id => document.getElementById(id);
+
+  let password = "";
+  let sha = "";
+  let events = [];
+  let rawText = "";
+  let editingId = null;
+  let nextId = 1;
+  let rawValid = true;
+  let isDirty = false;
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  }
+  function showMessage(target, message, kind="") {
+    const el = typeof target === "string" ? $(target) : target;
+    el.className = kind ? `notice ${kind}` : "notice";
+    el.textContent = message;
+  }
+  function setBusy(button, busy, label) {
+    if (busy) { button.dataset.oldText = button.textContent; button.disabled = true; button.textContent = label; }
+    else { button.disabled = false; button.textContent = button.dataset.oldText || label; }
+  }
+  function apiErrorMessage(error, response) {
+    if (response) {
+      if (response.status === 401 || response.status === 403) return "Contraseña incorrecta o acceso no autorizado (HTTP " + response.status + ").";
+      if (response.status === 409 || response.status === 412) return "Conflicto de SHA: el archivo de GitHub ha cambiado desde que lo cargaste. Recarga los datos antes de volver a guardar para no sobrescribir cambios ajenos.";
+      if (response.status === 404) return "No se encuentra el endpoint /api/calendar. Comprueba el despliegue del backend.";
+      if (response.status >= 500) return "El backend ha devuelto un error interno (HTTP " + response.status + "). Revisa los logs de Vercel.";
+      return "Error HTTP " + response.status + ". " + (error?.message || "");
+    }
+    if (error instanceof TypeError) return "No se pudo conectar. Puede ser un fallo de red, una URL incorrecta o un bloqueo CORS. Comprueba la consola del navegador y las cabeceras CORS del backend.";
+    return error?.message || "Se ha producido un error inesperado.";
+  }
+  async function request(method, body) {
+    const headers = { "Authorization": "Bearer " + password, "Accept": "application/json" };
+    const options = { method, headers, mode: "cors", cache: "no-store" };
+    if (body !== undefined) {
+      headers["Content-Type"] = "application/json; charset=utf-8";
+      options.body = JSON.stringify(body);
+    }
+    let response;
+    try { response = await fetch(API_URL, options); }
+    catch (error) { throw { message: apiErrorMessage(error), cause: error }; }
+    let data = {};
+    try { data = await response.json(); } catch (_) { /* respuesta sin JSON */ }
+    if (!response.ok) {
+      const err = new Error(data.error || apiErrorMessage(null, response));
+      err.status = response.status;
+      err.userMessage = apiErrorMessage(err, response);
+      throw err;
+    }
+    return data;
+  }
+
+  function parseContent(text) {
+    const parsed = [], errors = [];
+    const lines = String(text).replace(/\r\n/g,"\n").replace(/\r/g,"\n").split("\n");
+    lines.forEach((original, index) => {
+      const line = original.trim();
+      if (!line || line.startsWith("#")) return;
+      const parts = line.split(",");
+      if (parts.length !== 4 && parts.length !== 5) {
+        errors.push(`Línea ${index+1}: se esperaban 4 o 5 columnas.`); return;
+      }
+      const day = Number(parts[0].trim()), month = Number(parts[1].trim());
+      const type = parts[2].trim().toUpperCase();
+      let subject = "", description = "";
+      if (parts.length === 5) { subject = parts[3].trim(); description = parts[4].trim(); }
+      else { description = parts[3].trim(); }
+      if (!Number.isInteger(day) || day < 1 || day > 31 || !Number.isInteger(month) || month < 1 || month > 12) {
+        errors.push(`Línea ${index+1}: día o mes no válido.`); return;
+      }
+      if (!["E","T","L","R","C"].includes(type)) {
+        errors.push(`Línea ${index+1}: tipo "${type}" no permitido.`); return;
+      }
+      if (!description) { errors.push(`Línea ${index+1}: falta la descripción.`); return; }
+      parsed.push({id:nextId++,day,month,type,subject,description});
+    });
+    return {events:parsed, errors};
+  }
+  function sortEvents(list) {
+    return [...list].sort((a,b) => a.month-b.month || a.day-b.day || a.type.localeCompare(b.type));
+  }
+  function serializeEvents(list) {
+    return sortEvents(list).map(e => {
+      const fields = [e.day,e.month,e.type];
+      if (e.subject) fields.push(e.subject);
+      fields.push(e.description);
+      return fields.join(",");
+    }).join("\n");
+  }
+  function validateField(value, label) {
+    if (String(value).includes(",")) throw new Error(`${label}: no se permiten comas porque se utilizan como separadores.`);
+    if (/[\r\n]/.test(String(value))) throw new Error(`${label}: no se permiten saltos de línea.`);
+  }
+  function syncVisualToRaw() {
+    rawText = serializeEvents(events);
+    $("rawEditor").value = rawText;
+    rawValid = true;
+    isDirty = true;
+    updateStats();
+    renderEvents();
+    showMessage("rawMessage", "Editor sincronizado con la vista visual.", "ok");
+  }
+  function updateStats() {
+    $("totalCount").textContent = events.length;
+    $("examCount").textContent = events.filter(e=>e.type==="E").length;
+    $("workCount").textContent = events.filter(e=>e.type==="T").length;
+    $("otherCount").textContent = events.filter(e=>["L","R","C"].includes(e.type)).length;
+  }
+  function renderEvents() {
+    const query = $("searchInput").value.trim().toLocaleLowerCase("es");
+    const type = $("typeFilter").value, month = $("monthFilter").value;
+    const filtered = sortEvents(events).filter(e => {
+      const haystack = `${e.subject} ${e.description} ${TYPE_NAMES[e.type]}`.toLocaleLowerCase("es");
+      const typeMatch = !type || (type==="L" ? ["L","R"].includes(e.type) : e.type===type);
+      return (!query || haystack.includes(query)) && typeMatch && (!month || e.month===Number(month));
+    });
+    const list = $("eventList");
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty">${events.length ? "No hay eventos que coincidan con los filtros." : "Todavía no hay eventos. Pulsa «Añadir» para crear el primero."}</div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(e => `
+      <article class="event type-${e.type}">
+        <div class="event-top"><div><div class="event-date">${String(e.day).padStart(2,"0")} ${MONTHS[e.month-1]}</div>
+          <div class="event-title">${escapeHtml(e.description)}</div></div><span class="pill">${escapeHtml(TYPE_NAMES[e.type])}</span></div>
+        ${e.subject ? `<div class="event-desc">${escapeHtml(e.subject)}</div>` : ""}
+        <div class="event-actions"><button class="btn secondary" data-edit="${e.id}" type="button">✎ Editar</button><button class="btn danger" data-delete="${e.id}" type="button">Eliminar</button></div>
+      </article>`).join("");
+  }
+  function populateMonths() {
+    $("monthFilter").innerHTML = '<option value="">Todos los meses</option>' + MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+    $("monthInput").innerHTML = MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  }
+  function openModal(event=null) {
+    editingId = event ? event.id : null;
+    $("modalTitle").textContent = event ? "Editar evento" : "Añadir evento";
+    $("dayInput").value = event?.day ?? "";
+    $("monthInput").value = event?.month ?? "1";
+    $("eventTypeInput").value = event?.type ?? "E";
+    $("subjectInput").value = event?.subject ?? "";
+    $("descriptionInput").value = event?.description ?? "";
+    $("formMessage").textContent = "";
+    $("eventModal").classList.remove("hidden");
+    $("dayInput").focus();
+  }
+  function closeModal() { $("eventModal").classList.add("hidden"); }
+  async function loadCalendar() {
+    const data = await request("GET");
+    if (typeof data.content !== "string") throw new Error("La respuesta GET no contiene el campo content de tipo texto.");
+    if (typeof data.sha !== "string" || !data.sha) throw new Error("La respuesta GET no contiene un SHA válido.");
+    sha = data.sha;
+    rawText = data.content;
+    $("rawEditor").value = rawText;
+    const result = parseContent(rawText);
+    events = result.events;
+    rawValid = result.errors.length === 0;
+    updateStats(); renderEvents();
+    if (result.errors.length) showMessage("globalMessage", "Se cargó el archivo, pero hay líneas que no se han podido interpretar:\n" + result.errors.join("\n"), "warn");
+    else showMessage("globalMessage", "Datos cargados correctamente desde GitHub.", "ok");
+    isDirty = false;
+  }
+  function enterApp() {
+    $("loginScreen").classList.add("hidden");
+    $("appScreen").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    $("connectionStatus").classList.remove("hidden");
+  }
+  function logout() {
+    password = ""; sha = ""; events = []; rawText = ""; isDirty = false;
+    $("passwordInput").value = "";
+    $("appScreen").classList.add("hidden"); $("loginScreen").classList.remove("hidden");
+    $("logoutBtn").classList.add("hidden"); $("connectionStatus").classList.add("hidden");
+    $("globalMessage").textContent = ""; $("loginMessage").textContent = "";
+  }
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const entered = $("passwordInput").value;
+    if (!entered) return;
+    password = entered;
+    const btn = $("loginBtn"); setBusy(btn,true,"Conectando…");
+    $("loginMessage").textContent = "";
+    try { await loadCalendar(); enterApp(); }
+    catch (error) {
+      password = "";
+      showMessage("loginMessage", error.userMessage || apiErrorMessage(error), "error");
+    } finally { setBusy(btn,false,"Entrar al panel"); }
+  });
+  $("togglePassword").addEventListener("click", () => {
+    const input = $("passwordInput"), visible = input.type === "password";
+    input.type = visible ? "text" : "password";
+    $("togglePassword").textContent = visible ? "Ocultar" : "Ver";
+    $("togglePassword").setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña");
+  });
+  $("logoutBtn").addEventListener("click", logout);
+
+  document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
+    if (tab.dataset.tab === "visual" && !rawValid) {
+      showMessage("rawMessage", "No se puede actualizar la vista visual: corrige primero los errores de formato indicados.", "error");
+      return;
+    }
+    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
+    $("visualTab").classList.toggle("hidden",tab.dataset.tab!=="visual");
+    $("rawTab").classList.toggle("hidden",tab.dataset.tab!=="raw");
+    if (tab.dataset.tab==="visual") renderEvents();
+  }));
+  ["searchInput","typeFilter","monthFilter"].forEach(id => $(id).addEventListener(id==="searchInput"?"input":"change",renderEvents));
+  $("addBtn").addEventListener("click",()=>openModal());
+  $("closeModal").addEventListener("click",closeModal);
+  $("cancelModal").addEventListener("click",closeModal);
+  $("eventModal").addEventListener("click",e=>{if(e.target===$("eventModal"))closeModal();});
+  $("eventList").addEventListener("click",e=>{
+    const edit = e.target.closest("[data-edit]"), del = e.target.closest("[data-delete]");
+    if (edit) { const item=events.find(x=>x.id===Number(edit.dataset.edit)); if(item)openModal(item); }
+    if (del) {
+      const id=Number(del.dataset.delete), item=events.find(x=>x.id===id);
+      if(item && confirm(`¿Eliminar "${item.description}"?`)) { events=events.filter(x=>x.id!==id); syncVisualToRaw(); }
+    }
+  });
+  $("eventForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    try {
+      const day=Number($("dayInput").value), month=Number($("monthInput").value);
+      const type=$("eventTypeInput").value, subject=$("subjectInput").value.trim(), description=$("descriptionInput").value.trim();
+      if(!Number.isInteger(day)||day<1||day>31) throw new Error("Introduce un día entre 1 y 31.");
+      if(!description) throw new Error("La descripción es obligatoria.");
+      validateField(subject,"Asignatura"); validateField(description,"Descripción");
+      const item={id:editingId ?? nextId++,day,month,type,subject,description};
+      if(editingId!==null) events=events.map(x=>x.id===editingId?item:x); else events.push(item);
+      events=sortEvents(events); syncVisualToRaw(); closeModal();
+    } catch(error) { $("formMessage").textContent=error.message; $("formMessage").style.color="var(--danger)"; }
+  });
+
+  $("rawEditor").addEventListener("input",()=>{
+    rawText=$("rawEditor").value;
+    const result=parseContent(rawText);
+    rawValid=result.errors.length===0;
+    events=result.events;
+    updateStats();
+    if(rawValid) {
+      renderEvents();
+      showMessage("rawMessage",`${events.length} evento(s) reconocidos. La vista visual está sincronizada.`, "ok");
+    } else {
+      renderEvents();
+      showMessage("rawMessage", "Hay errores en el texto:\n"+result.errors.join("\n"), "error");
+    }
+    isDirty=true;
+  });
+  $("formatRawBtn").addEventListener("click",()=>{
+    const result=parseContent($("rawEditor").value);
+    if(result.errors.length) { showMessage("rawMessage","No se puede ordenar hasta corregir:\n"+result.errors.join("\n"),"error"); return; }
+    events=result.events; rawText=serializeEvents(events); $("rawEditor").value=rawText;
+    rawValid=true; updateStats(); renderEvents(); isDirty=true;
+    showMessage("rawMessage","Líneas ordenadas por mes y día. Los comentarios y líneas vacías se han omitido al ordenar.","ok");
+  });
+  $("reloadRawBtn").addEventListener("click",()=>{
+    if(isDirty && !confirm("¿Descartar todos los cambios locales y volver al último contenido cargado desde GitHub?")) return;
+    loadCalendar().then(()=>showMessage("rawMessage","Contenido recargado desde GitHub.","ok"))
+      .catch(error=>showMessage("rawMessage",error.userMessage||apiErrorMessage(error),"error"));
+  });
+
+  $("saveBtn").addEventListener("click",async()=>{
+    if(!rawValid) { showMessage("globalMessage","No se puede guardar: corrige los errores del Editor Raw antes de continuar.","error"); return; }
+    if(!isDirty) { showMessage("globalMessage","No hay cambios pendientes para guardar.","warn"); return; }
+    const btn=$("saveBtn"); setBusy(btn,true,"Guardando…");
+    try {
+      const content=$("rawEditor").value;
+      const result=await request("PUT",{content,sha});
+      if(typeof result.sha==="string" && result.sha) sha=result.sha;
+      else {
+        const refreshed=await request("GET");
+        if(typeof refreshed.sha!=="string"||!refreshed.sha) throw new Error("Se guardó, pero no se pudo recuperar el nuevo SHA.");
+        sha=refreshed.sha;
+      }
+      isDirty=false;
+      showMessage("globalMessage","¡Guardado correctamente en GitHub! El SHA se ha actualizado.","ok");
+    } catch(error) {
+      showMessage("globalMessage",error.userMessage||apiErrorMessage(error),"error");
+    } finally { setBusy(btn,false,"↑ Guardar en GitHub"); }
+  });
+
+  window.addEventListener("beforeunload",e=>{
+    if(isDirty){e.preventDefault();e.returnValue="";}
+  });
+  populateMonths();
+})();
+</script>
+</body>
+</html>
