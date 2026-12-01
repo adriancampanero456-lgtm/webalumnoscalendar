@@ -175,10 +175,15 @@ console.log("AUTORIZACIÓN SUPERADA");
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        return res.status(response.status).json({
-          error: "No se pudo leer el archivo de GitHub."
-        });
-      }
+  console.error("ERROR DE GITHUB:", {
+    status: response.status,
+    message: data.message
+  });
+
+  return res.status(502).json({
+    error: "GitHub no pudo leer el archivo. Código: " + response.status
+  });
+}
 
       let binary;
 
