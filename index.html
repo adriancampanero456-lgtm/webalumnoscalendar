@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -32,18 +33,33 @@
             </div>
 
             <div class="cabecera-acciones">
-                <div id="relojInternet" class="reloj-internet" aria-label="Hora actual de internet">--:--:--</div>
+
+                <div id="relojInternet" class="reloj-internet"
+                     aria-label="Hora actual de internet">
+                    --:--:--
+                </div>
+
+                <!-- Acceso al panel de administración -->
+                <a href="admin.html"
+                   class="admin-btn"
+                   title="Abrir panel de administración"
+                   aria-label="Abrir panel de administración">
+                    ⚙️ <span>Panel de administración</span>
+                </a>
+
                 <button id="temaBtn" class="tema-btn"
                         type="button"
                         aria-label="Activar modo oscuro"
                         title="Cambiar tema">
                     🌙
                 </button>
+
             </div>
         </div>
     </header>
 
     <main class="contenedor">
+
         <section id="errorDB" class="error-db" role="alert" hidden>
             <span class="error-icono" aria-hidden="true">!</span>
             <div>
@@ -60,6 +76,7 @@
         </section>
 
         <section id="contenidoCalendario" hidden>
+
             <section class="resumen">
                 <div>
                     <p class="resumen-titulo">Toda la clase, al día</p>
@@ -76,9 +93,12 @@
             </section>
 
             <section class="zona-calendario" aria-label="Calendario mensual">
+
                 <div class="mes-control">
                     <button id="mesAnterior" class="flecha"
-                            type="button" aria-label="Mes anterior">‹</button>
+                            type="button" aria-label="Mes anterior">
+                        ‹
+                    </button>
 
                     <div class="mes-titulo">
                         <h2 id="mesActual" aria-live="polite"></h2>
@@ -86,7 +106,9 @@
                     </div>
 
                     <button id="mesSiguiente" class="flecha"
-                            type="button" aria-label="Mes siguiente">›</button>
+                            type="button" aria-label="Mes siguiente">
+                        ›
+                    </button>
                 </div>
 
                 <div class="dias-semana" aria-hidden="true">
@@ -104,9 +126,11 @@
                 <p class="ayuda-calendario">
                     Pulsa sobre un evento para consultar sus detalles.
                 </p>
+
             </section>
 
             <section class="panel-proximos">
+
                 <div class="seccion-titulo">
                     <div>
                         <h2>Próximos eventos</h2>
@@ -115,19 +139,26 @@
                 </div>
 
                 <div id="listaProximos" class="lista-proximos"></div>
+
             </section>
 
             <footer class="pie">
                 Calendario compartido · 4.º ESO · 2026-2027
             </footer>
+
         </section>
     </main>
 
+    <!-- Diálogo de detalles de eventos -->
     <dialog id="detalleDialog" class="detalle-dialog">
+
         <div class="detalle-cabecera">
             <span id="detalleCategoria" class="etiqueta"></span>
+
             <button id="cerrarDetalle" class="cerrar-dialogo"
-                    type="button" aria-label="Cerrar">×</button>
+                    type="button" aria-label="Cerrar">
+                ×
+            </button>
         </div>
 
         <p id="detalleFecha" class="detalle-fecha"></p>
@@ -138,28 +169,43 @@
                 class="boton boton-principal">
             Cerrar
         </button>
+
     </dialog>
 
+    <!-- Diálogo del horario -->
     <dialog id="horarioDialog" class="detalle-dialog horario-dialog">
+
         <div class="detalle-cabecera">
             <span class="etiqueta">Horario escolar</span>
+
             <button id="cerrarHorario" class="cerrar-dialogo"
-                    type="button" aria-label="Cerrar">×</button>
+                    type="button" aria-label="Cerrar">
+                ×
+            </button>
         </div>
 
-        <h2 style="margin: 15px 0 10px;">Horario de clases</h2>
+        <h2 style="margin: 15px 0 10px;">
+            Horario de clases
+        </h2>
+
         <p class="detalle-descripcion" style="margin-bottom: 20px;">
             Consulta la imagen del horario oficial de 4.º de ESO.
         </p>
 
         <div class="imagen-horario-contenedor">
-            <img src="horario.png" alt="Horario escolar de clase" class="imagen-horario">
+            <img src="horario.png"
+                 alt="Horario escolar de clase"
+                 class="imagen-horario">
         </div>
 
         <button id="cerrarHorarioBtn" type="button"
-                class="boton boton-principal" style="margin-top: 20px; width: 100%;">
+                class="boton boton-principal"
+                style="margin-top: 20px; width: 100%;">
             Cerrar Horario
         </button>
+
     </dialog>
+
 </body>
 </html>
+```
