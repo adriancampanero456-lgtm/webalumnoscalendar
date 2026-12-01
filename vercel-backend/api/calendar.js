@@ -120,11 +120,22 @@ export default async function handler(req, res) {
   }
 
   // 3. Comprobar la autorización.
-  if (!(await isAuthorized(req))) {
-    return res.status(401).json({
-      error: "Contraseña incorrecta o sesión no autorizada."
-    });
-  }
+  const authorized = await isAuthorized(req);
+
+console.log("RESULTADO FINAL:", {
+  authorized,
+  method: req.method,
+  url: req.url,
+  deployment: "CALENDARIO-DEBUG-01"
+});
+
+if (!authorized) {
+  return res.status(401).json({
+    error: "Contraseña incorrecta o sesión no autorizada."
+  });
+}
+
+console.log("AUTORIZACIÓN SUPERADA");
 
   // 4. Comprobar el método HTTP.
   if (req.method !== "GET" && req.method !== "PUT") {
