@@ -1,38 +1,26 @@
-
-
+19,11,T,Geografía e Historia,Actividades U1 (Classroom)
+20,11,E,Religión,Examen Tema 1
 21,11,C,Adrián Soriano
+23,11,E,Física y Química,Tema 2
+24,11,T,Geografía e Historia,Actividades U2 (Classroom)
+25,11,E,Matematicas,Examen Tema 1 Puntos 1-5 ()
+26,11,T,Castellano,Entrega del cuento
 29,11,C,Nuria Porres
 30,11,E,Inglés,Reading Book Test
-30,11,O,Valenciano,Exposicions orals - Hugo - Martina - Iratxe - Nicolás - Sebastián - Joel M. - Blai - Nuria - Tatiana
 30,11,E,Castellano,Prueba de compresión oral y redacción
-
-4,12,E,Valenciano,Prova llibre lectura
-9,12,E,Inglés,Global Test Term 1 (Unit 1, 2)
-11,12,O,Valenciano,Exposicions orals - Zlata - Nur - Nerea - Mizar - Pilar - Sara - Assil - Adrián - Ashley
-14,12,O,Valenciano,Exposicions orals - Iñaki - Joel E. - Julen - Joel P. - Andrés - Zixu - Víctor - Miguel - Santiago - Guillermo
+1,12,E,Física y Química,Examen Final temas 1 y 2
+2,12,E,Valenciano,Examen Global
+3,12,E,Geografía e Historia,Examen Uds.1 y 2
+3,12,E,FOPP,Examen
+4,12,T,Religión,Trabajo ritos religiones (Classroom)
+10,12,E,tecnología,examen tema 1
+10,12,E,Matemáticas,Prueba Global Temas 1 2 3
+11,12,E,Biología,Prueba Global
+11,12,E,Valenciano,Examen llibre mala lluna
 16,12,T,Valenciano,Treball llengües (falta explicar)
 18,12,T,Valenciano,Treball llengües (falta explicar)
-
 8,1,R,Valenciano,Llegir a classe llibre lectura 2a avaluació
 11,1,R,Valenciano,Llegir a classe llibre lectura 2a avaluació
 15,1,R,Valenciano,Llegir a classe llibre lectura 2a avaluació
 18,1,E,Valenciano,Prova llibre lectura
-
 8,2,C,Julen Dodero
-
-20,11,E,Religión,Examen Tema 1
-
-
-10,12,E,tecnología,examen tema 1
-19,11,T,Geografía e Historia,Actividades U1 (Classroom)
-24,11,T,Geografía e Historia,Actividades U2 (Classroom)
-23,11,E,Física y Química,Tema 2
-25,11,E,Matematicas,Examen Tema 1 Puntos 1-5 ()
-3,11,E,Historia,Examen Temas 1 y 2, contenidos en classroom
-11,12,E,Biología,Prueba Global
-26,11,T,Castellano,Entrega del cuento
-10,12,E,Matemáticas,Prueba Global Temas 1 2 3
-
-1,12,E,Física y Química,Examen Final temas 1 y 2
-11,12,E,Valenciano,Examen llibre mala lluna
-9,12,E,Valenciano,Examen Global
