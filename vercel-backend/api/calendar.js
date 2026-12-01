@@ -60,7 +60,7 @@ async function isAuthorized(req) {
   for (let i = 0; i < av.length; i++) {
     diff |= av[i] ^ bv[i];
   }
-
+  console.log("¿Contraseña coincidente?:", diff === 0);
   return diff === 0;
 }
 
