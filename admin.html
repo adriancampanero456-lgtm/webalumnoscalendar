@@ -5,9 +5,568 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111827">
 <title>Administración · Calendario 4.º ESO</title>
-<style>
-.hidden { display: none !important; }
-</style>
+
+/* ===== GENERAL ===== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #222;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.wrap {
+  width: min(1500px, 96%);
+  margin: 0 auto;
+}
+
+.hidden {
+  display: none !important;
+}
+
+h1 {
+  font-size: 25px;
+  margin: 20px 0 5px;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 0;
+}
+
+p {
+  margin: 5px 0 15px;
+}
+
+.muted,
+.small {
+  color: #666;
+}
+
+.small {
+  font-size: 12px;
+}
+
+
+/* ===== CABECERA ===== */
+
+.topbar {
+  border-bottom: 1px solid #ccc;
+  background: #fff;
+}
+
+.topbar-inner {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.brand {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #333;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: #27833a;
+  border-radius: 50%;
+}
+
+
+/* ===== BOTONES ===== */
+
+button {
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.btn {
+  padding: 8px 12px;
+  border: 1px solid #aaa;
+  background: #f5f5f5;
+  color: #222;
+  border-radius: 2px;
+}
+
+.btn:hover {
+  background: #e9e9e9;
+}
+
+.btn.primary {
+  background: #eee;
+  border-color: #888;
+  color: #111;
+}
+
+.btn.secondary {
+  background: #fff;
+}
+
+.btn.ghost {
+  background: #fff;
+}
+
+.btn.danger {
+  color: #a00000;
+  border-color: #c99;
+  background: #fff;
+}
+
+
+/* ===== FORMULARIOS ===== */
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 14px;
+  color: #222;
+  background: #fff;
+  border: 1px solid #aaa;
+  border-radius: 2px;
+  padding: 8px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 1px solid #555;
+  border-color: #555;
+}
+
+input,
+select {
+  min-height: 35px;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+
+/* ===== LOGIN ===== */
+
+#loginScreen {
+  max-width: 430px;
+  margin: 45px auto;
+  padding: 20px;
+  border: 1px solid #ccc;
+}
+
+#loginForm input {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+#loginForm button {
+  margin-right: 5px;
+}
+
+#loginMessage {
+  margin-top: 12px;
+}
+
+
+/* ===== PANEL PRINCIPAL ===== */
+
+#appScreen {
+  padding-bottom: 30px;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 15px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.header-row h1 {
+  margin-top: 0;
+}
+
+.header-row p {
+  margin-bottom: 0;
+}
+
+#saveBtn {
+  white-space: nowrap;
+}
+
+
+/* ===== ESTADÍSTICAS ===== */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.stat {
+  border: 1px solid #ccc;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stat strong {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.stat span {
+  color: #555;
+  font-size: 13px;
+}
+
+
+/* ===== PESTAÑAS ===== */
+
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid #aaa;
+  margin-top: 20px;
+}
+
+.tab {
+  padding: 10px 16px;
+  border: 1px solid #ccc;
+  border-bottom: none;
+  background: #f5f5f5;
+  color: #222;
+  margin-right: 4px;
+}
+
+.tab.active {
+  background: #fff;
+  font-weight: bold;
+  border-color: #888;
+}
+
+
+/* ===== BARRA DE HERRAMIENTAS ===== */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.toolbar input[type="search"] {
+  flex: 1;
+  min-width: 180px;
+}
+
+.toolbar select {
+  min-width: 150px;
+}
+
+.toolbar button {
+  white-space: nowrap;
+}
+
+
+/* ===== LISTA DE EVENTOS ===== */
+
+.event-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.event {
+  border: 1px solid #ccc;
+  padding: 12px;
+  min-width: 0;
+}
+
+.event-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.event-date {
+  font-weight: bold;
+  color: #555;
+  font-size: 12px;
+}
+
+.event-title {
+  font-size: 15px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.event-desc {
+  margin-top: 5px;
+  color: #555;
+}
+
+.pill {
+  border: 1px solid #ccc;
+  padding: 2px 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.event-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #eee;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  border: 1px solid #ccc;
+  padding: 20px;
+  text-align: center;
+  color: #666;
+}
+
+
+/* ===== MENSAJES ===== */
+
+.notice {
+  padding: 9px;
+  border: 1px solid #ccc;
+  margin: 10px 0;
+  white-space: pre-line;
+}
+
+.notice.ok {
+  border-color: #9bba9b;
+  background: #f7fbf7;
+}
+
+.notice.error {
+  border-color: #c99;
+  background: #fff8f8;
+  color: #900;
+}
+
+.notice.warn {
+  border-color: #c9b77e;
+  background: #fffdf5;
+}
+
+#globalMessage:empty,
+#loginMessage:empty {
+  display: none;
+}
+
+
+/* ===== EDITOR RAW ===== */
+
+.editor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin: 15px 0;
+}
+
+.editor-tools {
+  display: flex;
+  gap: 8px;
+}
+
+#rawEditor {
+  display: block;
+  width: 100%;
+  min-height: 450px;
+  resize: vertical;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+#rawTab .notice {
+  margin-top: 10px;
+}
+
+
+/* ===== PIE ===== */
+
+.footer-note {
+  margin-top: 25px;
+  padding-top: 10px;
+  border-top: 1px solid #ddd;
+  color: #777;
+  font-size: 12px;
+}
+
+
+/* ===== VENTANA DE EVENTOS ===== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.modal {
+  width: min(600px, 100%);
+  background: #fff;
+  border: 1px solid #888;
+  padding: 20px;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 12px;
+  margin-bottom: 15px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field input,
+.field select {
+  width: 100%;
+}
+
+.field.wide {
+  grid-column: 1 / -1;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+
+/* ===== TABLET ===== */
+
+@media (max-width: 950px) {
+  .event-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .toolbar input[type="search"] {
+    flex-basis: 100%;
+  }
+}
+
+
+/* ===== MÓVIL ===== */
+
+@media (max-width: 600px) {
+  .wrap {
+    width: 94%;
+  }
+
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+
+  .header-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .event-list {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .toolbar input,
+  .toolbar select,
+  .toolbar button {
+    width: 100%;
+  }
+
+  .editor-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .editor-tools {
+    flex-wrap: wrap;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field.wide {
+    grid-column: auto;
+  }
+
+  #loginScreen {
+    margin: 25px auto;
+  }
+}
+
 </head>
 <body>
 <header class="topbar">
