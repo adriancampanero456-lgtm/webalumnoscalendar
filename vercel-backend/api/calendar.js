@@ -1,15 +1,29 @@
 
 const API = "https://api.github.com";
 
-function json(status, body) {
-  return {
-    statusCode: status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store"
-    },
-    body: JSON.stringify(body)
-  };
+const ALLOWED_ORIGIN = "https://webalumnoscalendar.vercel.app";
+
+// Configurar CORS en todas las respuestas.
+function setCors(req, res) {
+  const origin = req.headers.origin;
+
+  res.setHeader("Vary", "Origin");
+
+  if (origin === ALLOWED_ORIGIN) {
+    res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  }
+
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, PUT, OPTIONS"
+  );
+
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Authorization, Accept, Content-Type"
+  );
+
+  res.setHeader("Access-Control-Max-Age", "86400");
 }
 
 // Comprobar la contraseña de acceso.
@@ -90,20 +104,37 @@ async function githubRequest(path, token, options = {}) {
 }
 
 export default async function handler(req, res) {
-  // Comprobar la autorización.
+
+  // 1. Configurar CORS antes de cualquier respuesta.
+  setCors(req, res);
+
+  // 2. Resolver el preflight del navegador.
+  // OPTIONS no necesita autenticación.
+  if (req.method === "OPTIONS") {
+    if (req.headers.origin !== ALLOWED_ORIGIN) {
+      return res.status(403).end();
+    }
+
+    return res.status(204).end();
+  }
+
+  // 3. Comprobar la autorización.
   if (!(await isAuthorized(req))) {
     return res.status(401).json({
       error: "Contraseña incorrecta o sesión no autorizada."
     });
   }
 
+  // 4. Comprobar el método HTTP.
   if (req.method !== "GET" && req.method !== "PUT") {
-    res.setHeader("Allow", "GET, PUT");
+    res.setHeader("Allow", "GET, PUT, OPTIONS");
+
     return res.status(405).json({
       error: "Método no permitido."
     });
   }
 
+  // 5. Leer la configuración.
   let cfg;
 
   try {
@@ -122,16 +153,19 @@ export default async function handler(req, res) {
       .map(encodeURIComponent)
       .join("/")}`;
 
+  // ==========================================
   // GET: leer el calendario desde GitHub.
+  // ==========================================
+
   if (req.method === "GET") {
     try {
       const response = await githubRequest(path, cfg.token);
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        return res(response.status).json({
-          error: "No se pudo leer el archivo de GitHub.",
-          });
+        return res.status(response.status).json({
+          error: "No se pudo leer el archivo de GitHub."
+        });
       }
 
       let binary;
@@ -156,6 +190,7 @@ export default async function handler(req, res) {
         sha: data.sha,
         path: cfg.path
       });
+
     } catch {
       return res.status(502).json({
         error: "Error al conectar con GitHub."
@@ -163,7 +198,10 @@ export default async function handler(req, res) {
     }
   }
 
-  // PUT: recibir los cambios de la aplicación Android.
+  // ==========================================
+  // PUT: actualizar el calendario en GitHub.
+  // ==========================================
+
   let body;
 
   try {
@@ -180,7 +218,8 @@ export default async function handler(req, res) {
   if (
     !body ||
     typeof body.content !== "string" ||
-    typeof body.sha !== "string"
+    typeof body.sha !== "string" ||
+    !body.sha
   ) {
     return res.status(400).json({
       error: "Faltan content o sha."
@@ -212,7 +251,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        message: "Actualizar calendario desde la app Android",
+        message: "Actualizar calendario escolar desde el panel web",
         content: encoded,
         sha: body.sha
       })
@@ -220,6 +259,7 @@ export default async function handler(req, res) {
 
     const result = await response.json().catch(() => ({}));
 
+    // Conflicto: el archivo cambió en GitHub.
     if (response.status === 409 || response.status === 422) {
       return res.status(409).json({
         error:
@@ -238,6 +278,7 @@ export default async function handler(req, res) {
       success: true,
       sha: result.content?.sha || ""
     });
+
   } catch {
     return res.status(502).json({
       error: "Error al conectar con GitHub para guardar los cambios."
