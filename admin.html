@@ -19,6 +19,14 @@ main{padding-top:28px;padding-bottom:48px}h1{font-size:25px;margin:0 0 5px}h2{fo
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border:1px solid var(--line);padding:18px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modal-head h2{margin:0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:5px}.field label{font-weight:700;font-size:12px}.field input,.field select{width:100%}.field.wide{grid-column:1/-1}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 @media(max-width:850px){.month-events{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{flex-wrap:wrap}.toolbar input[type=search]{flex-basis:100%}}
 @media(max-width:560px){.wrap{width:min(100% - 20px,1200px)}main{padding-top:20px}.header-row{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.month-events{grid-template-columns:1fr}.toolbar>*{width:100%}.editor-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.wide{grid-column:auto}.topbar-inner{min-height:48px}}
+.event{position:relative}
+.event-top{padding-right:34px}
+.visibility-btn{position:absolute;top:7px;right:8px;width:27px;height:27px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--green);cursor:pointer;padding:4px}
+.visibility-btn:hover{background:#f2f4f7}
+.visibility-btn.invisible{color:var(--danger)}
+.visibility-btn svg{width:17px;height:17px}
+.event.is-hidden{background:#fafafa}
+.event.is-hidden .event-title{text-decoration:line-through;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -113,7 +121,6 @@ main{padding-top:28px;padding-bottom:48px}h1{font-size:25px;margin:0 0 5px}h2{fo
   "use strict";
   const API_URL = "https://webalumnoscalendar-vercel-backend.vercel.app/api/calendar";
   const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-  // Orden del curso escolar: septiembre → junio; julio y agosto quedan al final si existen.
   const MONTH_ORDER = [9,10,11,12,1,2,3,4,5,6,7,8];
   const ACADEMIC_MONTHS = MONTH_ORDER.map(n => ({number:n,name:MONTHS[n-1]}));
   const TYPE_NAMES = {E:"Examen",T:"Trabajo",L:"Lectura / Reading",R:"Lectura / Reading",C:"Cumpleaños"};
@@ -162,7 +169,7 @@ main{padding-top:28px;padding-bottom:48px}h1{font-size:25px;margin:0 0 5px}h2{fo
     try { response = await fetch(API_URL, options); }
     catch (error) { throw { message: apiErrorMessage(error), cause: error }; }
     let data = {};
-    try { data = await response.json(); } catch (_) { /* respuesta sin JSON */ }
+    try { data = await response.json(); } catch (_) {}
     if (!response.ok) {
       const err = new Error(data.error || apiErrorMessage(null, response));
       err.status = response.status;
@@ -178,15 +185,17 @@ main{padding-top:28px;padding-bottom:48px}h1{font-size:25px;margin:0 0 5px}h2{fo
     lines.forEach((original, index) => {
       const line = original.trim();
       if (!line || line.startsWith("#")) return;
-      const parts = line.split(",");
+      const parts = line.split(",").map(p => p.trim());
+      const hidden = parts[parts.length - 1].toUpperCase() === "H";
+      if (hidden) parts.pop();
       if (parts.length !== 4 && parts.length !== 5) {
-        errors.push(`Línea ${index+1}: se esperaban 4 o 5 columnas.`); return;
+        errors.push(`Línea ${index+1}: se esperaban 4 o 5 columnas, más la marca H opcional.`); return;
       }
-      const day = Number(parts[0].trim()), month = Number(parts[1].trim());
-      const type = parts[2].trim().toUpperCase();
+      const day = Number(parts[0]), month = Number(parts[1]);
+      const type = parts[2].toUpperCase();
       let subject = "", description = "";
-      if (parts.length === 5) { subject = parts[3].trim(); description = parts[4].trim(); }
-      else { description = parts[3].trim(); }
+      if (parts.length === 5) { subject = parts[3]; description = parts[4]; }
+      else { description = parts[3]; }
       if (!Number.isInteger(day) || day < 1 || day > 31 || !Number.isInteger(month) || month < 1 || month > 12) {
         errors.push(`Línea ${index+1}: día o mes no válido.`); return;
       }
@@ -194,10 +203,11 @@ main{padding-top:28px;padding-bottom:48px}h1{font-size:25px;margin:0 0 5px}h2{fo
         errors.push(`Línea ${index+1}: tipo "${type}" no permitido.`); return;
       }
       if (!description) { errors.push(`Línea ${index+1}: falta la descripción.`); return; }
-      parsed.push({id:nextId++,day,month,type,subject,description});
+      parsed.push({id:nextId++,day,month,type,subject,description,hidden});
     });
     return {events:parsed, errors};
   }
+
   function sortEvents(list) {
     return [...list].sort((a,b) => MONTH_ORDER.indexOf(a.month)-MONTH_ORDER.indexOf(b.month) || a.day-b.day || a.type.localeCompare(b.type));
   }
@@ -206,6 +216,7 @@ main{padding-top:28px;padding-bottom:48px}h1{font-size:25px;margin:0 0 5px}h2{fo
       const fields = [e.day,e.month,e.type];
       if (e.subject) fields.push(e.subject);
       fields.push(e.description);
+      if (e.hidden) fields.push("H");
       return fields.join(",");
     }).join("\n");
   }
@@ -242,13 +253,20 @@ main{padding-top:28px;padding-bottom:48px}h1{font-size:25px;margin:0 0 5px}h2{fo
       return;
     }
     const eventCard = e => `
-      <article class="event type-${e.type}">
+      <article class="event type-${e.type} ${e.hidden ? "is-hidden" : ""}">
+        <button class="visibility-btn ${e.hidden ? "invisible" : ""}" data-visibility="${e.id}" type="button"
+          title="${e.hidden ? "Evento oculto: mostrar" : "Evento visible: ocultar"}"
+          aria-label="${e.hidden ? "Mostrar evento" : "Ocultar evento"}">
+          ${e.hidden
+            ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5 0 9 5 9 7a10.5 10.5 0 0 1-3 3.7"/><path d="M6.6 6.6C4.4 8 3 10.3 3 12c0 2 4 7 9 7a9.8 9.8 0 0 0 4-.8"/></svg>`
+            : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`
+          }
+        </button>
         <div class="event-top"><div><div class="event-date">${String(e.day).padStart(2,"0")} ${MONTHS[e.month-1]}</div>
           <div class="event-title">${escapeHtml(e.description)}</div></div><span class="pill">${escapeHtml(TYPE_NAMES[e.type])}</span></div>
         ${e.subject ? `<div class="event-desc">${escapeHtml(e.subject)}</div>` : ""}
         <div class="event-actions"><button class="btn secondary" data-edit="${e.id}" type="button">✎ Editar</button><button class="btn danger" data-delete="${e.id}" type="button">Eliminar</button></div>
       </article>`;
-    // Cada mes se muestra en su propia sección, incluso si no contiene eventos.
     const monthsToShow = month ? ACADEMIC_MONTHS.filter(m => m.number===Number(month)) : ACADEMIC_MONTHS;
     list.innerHTML = monthsToShow.map(m => {
       const monthEvents = filtered.filter(e => e.month===m.number);
@@ -342,7 +360,15 @@ main{padding-top:28px;padding-bottom:48px}h1{font-size:25px;margin:0 0 5px}h2{fo
   $("cancelModal").addEventListener("click",closeModal);
   $("eventModal").addEventListener("click",e=>{if(e.target===$("eventModal"))closeModal();});
   $("eventList").addEventListener("click",e=>{
-    const edit = e.target.closest("[data-edit]"), del = e.target.closest("[data-delete]");
+    const visibility = e.target.closest("[data-visibility]");
+    const edit = e.target.closest("[data-edit]");
+    const del = e.target.closest("[data-delete]");
+    if (visibility) {
+      const id = Number(visibility.dataset.visibility);
+      const item = events.find(x => x.id === id);
+      if (item) { item.hidden = !item.hidden; syncVisualToRaw(); }
+      return;
+    }
     if (edit) { const item=events.find(x=>x.id===Number(edit.dataset.edit)); if(item)openModal(item); }
     if (del) {
       const id=Number(del.dataset.delete), item=events.find(x=>x.id===id);
@@ -357,7 +383,8 @@ main{padding-top:28px;padding-bottom:48px}h1{font-size:25px;margin:0 0 5px}h2{fo
       if(!Number.isInteger(day)||day<1||day>31) throw new Error("Introduce un día entre 1 y 31.");
       if(!description) throw new Error("La descripción es obligatoria.");
       validateField(subject,"Asignatura"); validateField(description,"Descripción");
-      const item={id:editingId ?? nextId++,day,month,type,subject,description};
+      const previous = events.find(x => x.id === editingId);
+      const item = {id:editingId ?? nextId++,day,month,type,subject,description,hidden:previous?.hidden ?? false};
       if(editingId!==null) events=events.map(x=>x.id===editingId?item:x); else events.push(item);
       events=sortEvents(events); syncVisualToRaw(); closeModal();
     } catch(error) { $("formMessage").textContent=error.message; $("formMessage").style.color="var(--danger)"; }
