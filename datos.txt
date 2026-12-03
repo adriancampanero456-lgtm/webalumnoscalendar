@@ -3,11 +3,11 @@
 21,11,C,Adrián Soriano,H
 23,11,E,Física y Química,Tema 2,H
 24,11,T,Geografía e Historia,Actividades U2 (Classroom),H
-25,11,E,Matematicas,Examen Tema 1 Puntos 1-5 ()
-26,11,T,Castellano,Entrega del cuento
-29,11,C,Nuria Porres
-30,11,E,Inglés,Reading Book Test
-30,11,E,Castellano,Prueba de compresión oral y redacción
+25,11,E,Matematicas,Examen Tema 1 Puntos 1-5 (),H
+26,11,T,Castellano,Entrega del cuento,H
+29,11,C,Nuria Porres,H
+30,11,E,Inglés,Reading Book Test,H
+30,11,E,Castellano,Prueba de compresión oral y redacción,H
 1,12,E,Física y Química,Examen Final temas 1 y 2
 2,12,E,Valenciano,Examen Global
 3,12,E,Geografía e Historia,Examen Uds.1 y 2
