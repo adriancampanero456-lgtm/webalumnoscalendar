@@ -74,7 +74,7 @@ async function iniciarRelojInternet() {
             const inicioPeticion = performance.now();
             const respuesta = await fetch("https://worldtimeapi.org/api/ip", { cache: "no-store" });
             const finPeticion = performance.now();
-            
+
             if (respuesta.ok) {
                 const datos = await respuesta.json();
                 const fechaServidor = new Date(datos.datetime);
@@ -95,7 +95,7 @@ async function iniciarRelojInternet() {
         const horas = String(ahora.getHours()).padStart(2, "0");
         const minutos = String(ahora.getMinutes()).padStart(2, "0");
         const segundos = String(ahora.getSeconds()).padStart(2, "0");
-        
+
         const relojEl = $("relojInternet");
         if (relojEl) {
             relojEl.textContent = `${horas}:${minutos}:${segundos}`;
@@ -123,6 +123,7 @@ async function comprobarMantenimiento() {
     } catch (error) {
         // Si no existe o da error, la web funciona normalmente
     }
+
     return false;
 }
 
@@ -168,6 +169,15 @@ async function cargarDatos() {
             }
 
             const partes = linea.split(",").map(p => p.trim());
+
+            // La H opcional al final indica que el evento estará oculto.
+            // Si no hay H, el evento se mostrará con normalidad.
+            const oculto = partes.length > 0 &&
+                partes[partes.length - 1].toUpperCase() === "H";
+
+            if (oculto) {
+                partes.pop();
+            }
 
             const diaTexto = partes[0];
             const mesTexto = partes[1];
@@ -248,7 +258,8 @@ async function cargarDatos() {
                 mes,
                 categoria,
                 asignatura,
-                descripcion
+                descripcion,
+                oculto
             });
         }
 
@@ -348,7 +359,8 @@ function generarCalendario() {
 
         const eventosDia = eventos.filter(evento =>
             evento.dia === numeroDia &&
-            evento.mes === mesActual
+            evento.mes === mesActual &&
+            !evento.oculto
         );
 
         eventosDia.forEach(evento => {
@@ -435,7 +447,7 @@ function generarProximos() {
             evento,
             fecha: fechaEvento(evento)
         }))
-        .filter(item => item.fecha >= hoy)
+        .filter(item => item.fecha >= hoy && !item.evento.oculto)
         .sort((a, b) => a.fecha - b.fecha)
         .slice(0, 6);
 
