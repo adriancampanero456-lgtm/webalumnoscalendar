@@ -14,7 +14,6 @@
 3,12,E,FOPP,Examen
 4,12,T,Religión,Trabajo ritos religiones (Classroom)
 9,12,E,Valenciano,Examen llibre mala lluna
-10,12,E,tecnología,examen tema 1
 10,12,E,Matemáticas,Prueba Global Temas 1 2 3
 11,12,E,Biología,Prueba Global
 11,12,E,Economía,Examen Tema 3
