@@ -13,8 +13,10 @@
 4,12,T,Religión,Trabajo ritos religiones (Classroom)
 9,12,E,Valenciano,Examen llibre mala lluna
 10,12,E,Matemáticas,Prueba Global Temas 1 2 3
+10,12,E,Castellano,Examen rimas y leyendas
 11,12,E,Biología,Prueba Global
 11,12,E,Economía,Examen Tema 3
+14,12,E,Castellano,Examen global
 16,12,T,Valenciano,Treball llengües (falta explicar)
 18,12,T,Valenciano,Treball llengües (falta explicar)
 8,1,R,Valenciano,Llegir a classe llibre lectura 2a avaluació
