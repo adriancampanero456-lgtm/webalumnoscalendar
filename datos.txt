@@ -6,11 +6,11 @@
 26,11,T,Castellano,Entrega del cuento,H
 30,11,E,Inglés,Reading Book Test,H
 30,11,E,Castellano,Prueba de compresión oral y redacción,H
-1,12,E,Física y Química,Examen Final temas 1 y 2
-2,12,E,Valenciano,Examen Global
-3,12,E,Geografía e Historia,Examen Uds.1 y 2
-3,12,E,FOPP,Examen
-4,12,T,Religión,Trabajo ritos religiones (Classroom)
+1,12,E,Física y Química,Examen Final temas 1 y 2,H
+2,12,E,Valenciano,Examen Global,H
+3,12,E,Geografía e Historia,Examen Uds.1 y 2,H
+3,12,E,FOPP,Examen,H
+4,12,T,Religión,Trabajo ritos religiones (Classroom),H
 9,12,E,Valenciano,Examen llibre mala lluna
 10,12,E,Matemáticas,Prueba Global Temas 1 2 3
 10,12,E,Castellano,Examen rimas y leyendas
