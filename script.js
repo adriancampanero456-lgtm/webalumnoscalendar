@@ -1,3 +1,4 @@
+
 "use strict";
 
 /* =========================================
@@ -35,7 +36,7 @@ let mesActual = fechaInicial.getMonth() + 1;
 let añoActual = fechaInicial.getFullYear();
 
 /* =========================================
-   FECHAS Y HORA DE INTERNET
+   FECHAS
 ========================================= */
 
 function estaDentroDelCurso(año, mes) {
@@ -52,7 +53,6 @@ function diasDelMes(mes, año) {
 
 function fechaEvento(evento) {
     const año = evento.mes >= 9 ? 2026 : 2027;
-
     return new Date(año, evento.mes - 1, evento.dia);
 }
 
@@ -66,20 +66,32 @@ function mostrarFechaHoy() {
     $("hoy").textContent = `Hoy es ${formatoFecha(new Date())}`;
 }
 
+/* =========================================
+   RELOJ DE INTERNET
+========================================= */
+
 async function iniciarRelojInternet() {
     let offsetMs = 0;
 
     async function sincronizarConServidor() {
         try {
             const inicioPeticion = performance.now();
-            const respuesta = await fetch("https://worldtimeapi.org/api/ip", { cache: "no-store" });
+
+            const respuesta = await fetch(
+                "https://worldtimeapi.org/api/ip",
+                { cache: "no-store" }
+            );
+
             const finPeticion = performance.now();
 
             if (respuesta.ok) {
                 const datos = await respuesta.json();
                 const fechaServidor = new Date(datos.datetime);
                 const tiempoRedonda = (finPeticion - inicioPeticion) / 2;
-                const horaEstimadaServidor = fechaServidor.getTime() + tiempoRedonda;
+
+                const horaEstimadaServidor =
+                    fechaServidor.getTime() + tiempoRedonda;
+
                 offsetMs = horaEstimadaServidor - Date.now();
             }
         } catch (e) {
@@ -88,15 +100,18 @@ async function iniciarRelojInternet() {
     }
 
     await sincronizarConServidor();
+
     setInterval(sincronizarConServidor, 30 * 60 * 1000);
 
     setInterval(() => {
         const ahora = new Date(Date.now() + offsetMs);
+
         const horas = String(ahora.getHours()).padStart(2, "0");
         const minutos = String(ahora.getMinutes()).padStart(2, "0");
         const segundos = String(ahora.getSeconds()).padStart(2, "0");
 
         const relojEl = $("relojInternet");
+
         if (relojEl) {
             relojEl.textContent = `${horas}:${minutos}:${segundos}`;
         }
@@ -104,7 +119,7 @@ async function iniciarRelojInternet() {
 }
 
 /* =========================================
-   COMPROBAR MANTENIMIENTO
+   MANTENIMIENTO Y PAUSA
 ========================================= */
 
 async function comprobarMantenimiento() {
@@ -114,14 +129,22 @@ async function comprobarMantenimiento() {
         });
 
         if (respuesta.ok) {
-            const texto = await respuesta.text();
-            if (texto.trim() === "1") {
+            const texto = (await respuesta.text()).trim();
+
+            // Estado 1: mantenimiento
+            if (texto === "1") {
                 $("pantallaMantenimiento").hidden = false;
+                return true;
+            }
+
+            // Estado 2: web pausada
+            if (texto === "2") {
+                $("pantallaPausada").hidden = false;
                 return true;
             }
         }
     } catch (error) {
-        // Si no existe o da error, la web funciona normalmente
+        console.warn("No se pudo comprobar el estado de la web.");
     }
 
     return false;
@@ -133,6 +156,7 @@ async function comprobarMantenimiento() {
 
 async function cargarDatos() {
     const enMantenimiento = await comprobarMantenimiento();
+
     if (enMantenimiento) {
         return;
     }
@@ -147,9 +171,7 @@ async function cargarDatos() {
         });
 
         if (!respuesta.ok) {
-            throw new Error(
-                `No se pudo leer base de datos.`
-            );
+            throw new Error("No se pudo leer la base de datos.");
         }
 
         const texto = await respuesta.text();
@@ -170,9 +192,8 @@ async function cargarDatos() {
 
             const partes = linea.split(",").map(p => p.trim());
 
-            // La H opcional al final indica que el evento estará oculto.
-            // Si no hay H, el evento se mostrará con normalidad.
-            const oculto = partes.length > 0 &&
+            const oculto =
+                partes.length > 0 &&
                 partes[partes.length - 1].toUpperCase() === "H";
 
             if (oculto) {
@@ -396,7 +417,7 @@ function generarCalendario() {
 }
 
 /* =========================================
-   DETALLES DEL EVENTO Y HORARIO
+   DETALLES Y HORARIO
 ========================================= */
 
 function mostrarDetalle(evento) {
@@ -457,8 +478,7 @@ function generarProximos() {
         const mensaje = document.createElement("p");
 
         mensaje.className = "sin-eventos";
-        mensaje.textContent =
-            "No hay próximos eventos.";
+        mensaje.textContent = "No hay próximos eventos.";
 
         lista.appendChild(mensaje);
         return;
